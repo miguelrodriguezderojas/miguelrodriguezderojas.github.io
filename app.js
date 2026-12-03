@@ -1,4 +1,4 @@
-const projects = [
+const spanishProjects = [
   {
     id: 'tower-foundry', title: 'Tower Foundry', genre: 'Defensa', real: true,
     platform: 'PC',
@@ -163,6 +163,9 @@ const projects = [
   }
 ];
 
+let projects = localizeProjects(spanishProjects);
+let selectedFilter = 'all';
+let selectedMedia = 0;
 const main = document.querySelector('main');
 let lastRoute = '';
 const stars = Array.from({length: 35}, (_, i) => `<circle cx="${(i * 163 + 37) % 800}" cy="${(i * 79 + 18) % 355}" r="${i % 3 === 0 ? 1.4 : .7}" fill="#97bfff" opacity="${.2 + (i % 5) * .1}"/>`).join('');
@@ -179,29 +182,31 @@ function art(type, id, hero = false) {
   } else {
     scene = `<rect width="800" height="550" fill="url(#sky-${id})"/>${stars}<ellipse cx="400" cy="320" rx="350" ry="260" fill="url(#glow-${id})"/><ellipse cx="410" cy="420" rx="215" ry="53" fill="#071322"/><g stroke="#527ba7" stroke-width="1.4"><path d="m164 320 237-138 237 138-237 138Z" fill="#162c46"/><path d="m164 320 237 138v43L164 363Zm237 138 237-138v43L401 501Z" fill="#0b192a"/>${[0,1,2].map((r)=>[0,1,2].map(c=>{const x=238+c*76+r*66;const y=313-c*44+r*38;return `<path d="m${x} ${y} 57-33 53 31-57 33Z" fill="${(r+c)%2?'#284c75':'#1c3b5f'}"/>`;}).join('')).join('')}</g><path d="m344 294 64 37 62-36-64-37Z" fill="#79abe4" stroke="#accdff"/><path d="m344 294 64 37v-91l-64-37Zm64 37 62-36v-91l-62 36Z" fill="#29588c" stroke="#80aee8"/><path d="m344 203 64 37 62-36-64-37Z" fill="#7babdf" stroke="#b0d1ff"/><path d="m408 240 62-36v91l-62 36Z" fill="#224576"/><path d="m249 349 47-27 46 27-47 27Z" fill="#a4cbff" stroke="#d0e4ff"/><path d="m249 349 46 27v18l-46-27Zm46 27 47-27v18l-47 27Z" fill="#4378b5"/><path d="m511 317 26-15 26 15-26 15Z" fill="#659cdf"/><path d="M537 305v-79" stroke="#80b6fc" stroke-dasharray="3 5"/><circle cx="537" cy="209" r="12" fill="none" stroke="#9dc8ff" stroke-width="3"/>`;
   }
-  return `<svg viewBox="0 0 800 550" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${hero ? 'Ilustración geométrica de un portal azul sobre una plataforma' : 'Ilustración conceptual de ejemplo: ' + type}">${defs}${scene}</svg>`;
+  return `<svg viewBox="0 0 800 550" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${t('portal')}">${defs}${scene}</svg>`;
 }
 
 function card(project) {
-  if (project.real) return `<a class="project-card featured-project" href="#proyecto/${project.id}" aria-label="Ver detalles de ${project.title}"><div class="project-image"><img src="${project.cover}" alt="${project.coverAlt || `Portada de ${project.title}`}" width="${project.coverWidth || 630}" height="${project.coverHeight || 500}" loading="lazy"><span class="image-label">PROYECTO</span></div><div class="featured-copy"><h3>${project.title}<span class="blue">.</span></h3><p>${project.description}</p><div class="project-tags">${project.tags.map(tag=>`<span>${tag}</span>`).join('')}</div><span class="featured-link">Explorar el proyecto</span></div></a>`;
-  return `<a class="project-card" href="#proyecto/${project.id}" aria-label="Ver detalles de ${project.title}"><div class="project-image">${art(project.id, 'card-'+project.id)}<span class="image-label">PROYECTO DE EJEMPLO</span><span class="image-bottom">${project.id.toUpperCase()}</span><span class="image-mark" aria-hidden="true">＋</span></div><div class="project-meta"><span>${project.genre}</span><span>Concepto / demo</span></div><h3>${project.title}</h3><p>${project.description}</p><div class="project-tags">${project.tags.map(tag=>`<span>${tag}</span>`).join('')}</div></a>`;
+  return `<a class="project-card featured-project" href="#proyecto/${project.id}" aria-label="${t('projectDetails', {title: project.title})}"><div class="project-image"><img src="${project.cover}" alt="${project.coverAlt || t('cover', {title: project.title})}" width="${project.coverWidth || 630}" height="${project.coverHeight || 500}" loading="lazy"><span class="image-label">${t('projectBadge')}</span></div><div class="featured-copy"><h3>${project.title}<span class="blue">.</span></h3><p>${project.description}</p><div class="project-tags">${project.tags.map(tag=>`<span>${tag}</span>`).join('')}</div><span class="featured-link">${t('exploreProject')}</span></div></a>`;
 }
 
 function home() {
-  document.title = 'Miguel Rodríguez — Portfolio de videojuegos';
-  main.innerHTML = `<div class="container fade-in"><section class="hero" id="inicio" aria-labelledby="hero-title"><div><h1 id="hero-title">Ideas que se<br>convierten en<br><span class="blue">mundos.</span></h1><p class="intro"><strong>Hola, soy Miguel Rodríguez.</strong><br>Este será el espacio para presentarte, contar qué te mueve a crear videojuegos y qué puedes aportar a un equipo.</p><div class="hero-actions"><a class="button primary" href="#proyectos">Explorar proyectos</a><a class="button" href="#sobre-mi">Un poco sobre mí</a></div></div><div class="hero-visual"><div class="hero-art">${art('aurora','hero',true)}<div class="visual-caption"><span>EL SIGUIENTE MUNDO EMPIEZA AQUÍ</span><span>CONCEPT / 001</span></div></div></div></section><div class="skills-strip" aria-label="Especialidades"><span>Gameplay</span><span>Mecánicas</span><span>Sistemas</span><span>Interacción</span></div><section class="projects" id="proyectos" aria-labelledby="projects-title"><div class="section-top"><div><h2 class="section-title" id="projects-title">Proyectos seleccionados<span class="blue">.</span></h2></div></div><div class="gallery-toolbar"><div class="filters" role="group" aria-label="Filtrar proyectos por género">${['Todos', ...new Set(projects.map(project => project.genre))].map((name,i)=>`<button type="button" class="filter" data-filter="${name}" aria-pressed="${i===0}">${name}</button>`).join('')}</div><span class="result-count" aria-live="polite">${projectCount(projects)}</span></div><div class="project-grid">${projects.map(card).join('')}</div></section><section class="about" id="sobre-mi" aria-labelledby="about-title"><div><h2 class="section-title" id="about-title">Un poco sobre mí<span class="blue">.</span></h2></div><div class="about-copy"><p>Aquí irá una breve historia sobre ti: cómo empezaste a crear videojuegos, qué disfrutas del proceso y hacia dónde quieres llevar tu trabajo.</p><p class="secondary">Podremos añadir tu especialidad, tus herramientas habituales y aquello que define tu forma de trabajar. Un texto cercano, breve y con tu propia voz.</p></div></section><section class="contact" id="contacto" aria-labelledby="contact-title"><div><h2 id="contact-title">¿Creamos algo interesante<span class="blue">?</span></h2><p>Puedes contactar conmigo por correo o a través de LinkedIn.</p></div><div class="contact-links"><a class="contact-link" href="https://www.linkedin.com/in/miguel-rodriguez-de-rojas-3b55b9260" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5.2 9h3v10h-3V9Zm1.5-4.8a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM10 9h2.9v1.4c.5-.9 1.5-1.7 3.1-1.7 3.3 0 3.8 2.1 3.8 4.8V19h-3v-4.9c0-1.2 0-2.7-1.7-2.7s-2 1.3-2 2.6v5H10V9Z"/></svg><span class="contact-link-copy"><span class="contact-link-label">LinkedIn</span><span class="contact-link-value">Miguel Rodríguez</span></span></a><a class="contact-link" href="mailto:miguelrodriguezderojas@gmail.com"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285f4" d="M2 6.5 5.5 9v11H3a1 1 0 0 1-1-1V6.5Z"/><path fill="#34a853" d="m18.5 9 3.5-2.5V19a1 1 0 0 1-1 1h-2.5V9Z"/><path fill="#ea4335" d="M5.5 4.8 12 9.5l6.5-4.7V9L12 13.7 5.5 9V4.8Z"/><path fill="#c5221f" d="M2 6.5V5.1c0-1.6 1.8-2.5 3.1-1.6l.4.3V9L2 6.5Z"/><path fill="#fbbc04" d="m18.5 3.8.4-.3c1.3-.9 3.1 0 3.1 1.6v1.4L18.5 9V3.8Z"/></svg><span class="contact-link-copy"><span class="contact-link-label">Correo electrónico</span><span class="contact-link-value">miguelrodriguezderojas<wbr>@gmail.com</span></span></a></div></section></div>`;
+  document.title = t('pageTitle');
+  main.innerHTML = `<div class="container fade-in"><section class="hero" id="inicio" aria-labelledby="hero-title"><div><h1 id="hero-title">${t('heroTitle')}</h1><p class="intro"><strong>${t('hello')}</strong><br>${t('intro')}</p><div class="hero-actions"><a class="button primary" href="#proyectos">${t('explore')}</a><a class="button" href="#sobre-mi">${t('aboutLink')}</a></div></div><div class="hero-visual"><div class="hero-art">${art('aurora','hero',true)}<div class="visual-caption"><span>${t('visualCaption')}</span><span>${t('concept')}</span></div></div></div></section><div class="skills-strip" aria-label="${t('specialties')}"><span>${t('gameplay')}</span><span>${t('mechanics')}</span><span>${t('systems')}</span><span>${t('interaction')}</span></div><section class="projects" id="proyectos" aria-labelledby="projects-title"><div class="section-top"><div><h2 class="section-title" id="projects-title">${t('selectedProjects')}<span class="blue">.</span></h2></div></div><div class="gallery-toolbar"><div class="filters" role="group" aria-label="${t('filter')}">${[{id: 'all', label: t('all')}, ...Array.from(new Map(projects.map(project => [project.genreId, {id: project.genreId, label: project.genre}])).values())].map(({id,label})=>`<button type="button" class="filter" data-filter="${id}" aria-pressed="${id===selectedFilter}">${label}</button>`).join('')}</div><span class="result-count" aria-live="polite">${projectCount(filteredProjects())}</span></div><div class="project-grid">${filteredProjects().map(card).join('')}</div></section><section class="about" id="sobre-mi" aria-labelledby="about-title"><div><h2 class="section-title" id="about-title">${t('aboutLink')}<span class="blue">.</span></h2></div><div class="about-copy"><p>${t('aboutFirst')}</p><p class="secondary">${t('aboutSecond')}</p></div></section><section class="contact" id="contacto" aria-labelledby="contact-title"><div><h2 id="contact-title">${t('contactTitle')}</h2><p>${t('contactCopy')}</p></div><div class="contact-links"><a class="contact-link" href="https://www.linkedin.com/in/miguel-rodriguez-de-rojas-3b55b9260" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5.2 9h3v10h-3V9Zm1.5-4.8a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5ZM10 9h2.9v1.4c.5-.9 1.5-1.7 3.1-1.7 3.3 0 3.8 2.1 3.8 4.8V19h-3v-4.9c0-1.2 0-2.7-1.7-2.7s-2 1.3-2 2.6v5H10V9Z"/></svg><span class="contact-link-copy"><span class="contact-link-label">LinkedIn</span><span class="contact-link-value">Miguel Rodríguez</span></span></a><a class="contact-link" href="mailto:miguelrodriguezderojas@gmail.com"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285f4" d="M2 6.5 5.5 9v11H3a1 1 0 0 1-1-1V6.5Z"/><path fill="#34a853" d="m18.5 9 3.5-2.5V19a1 1 0 0 1-1 1h-2.5V9Z"/><path fill="#ea4335" d="M5.5 4.8 12 9.5l6.5-4.7V9L12 13.7 5.5 9V4.8Z"/><path fill="#c5221f" d="M2 6.5V5.1c0-1.6 1.8-2.5 3.1-1.6l.4.3V9L2 6.5Z"/><path fill="#fbbc04" d="m18.5 3.8.4-.3c1.3-.9 3.1 0 3.1 1.6v1.4L18.5 9V3.8Z"/></svg><span class="contact-link-copy"><span class="contact-link-label">${t('email')}</span><span class="contact-link-value">miguelrodriguezderojas<wbr>@gmail.com</span></span></a></div></section></div>`;
   main.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
+    selectedFilter = button.dataset.filter;
     main.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    const filtered = projects.filter(project => filter === 'Todos' || project.genre === filter);
+    const filtered = filteredProjects();
     main.querySelector('.project-grid').innerHTML = filtered.map(card).join('');
     main.querySelector('.result-count').textContent = projectCount(filtered);
   }));
 }
 
+function filteredProjects() {
+  return projects.filter(project => selectedFilter === 'all' || project.genreId === selectedFilter);
+}
+
 function projectCount(items) {
-  const examples = items.filter(item => !item.real).length;
-  return `${items.length} ${items.length === 1 ? 'proyecto' : 'proyectos'}${examples ? ` · ${examples} de ejemplo` : items.length === projects.length ? ', de momento' : ''}`;
+  return `${items.length} ${t(items.length === 1 ? 'project' : 'projectPlural')}${items.length === projects.length ? t('forNow') : ''}`;
 }
 
 function realDetail(project) {
@@ -210,23 +215,23 @@ function realDetail(project) {
   document.title = `${project.title} — Miguel Rodríguez`;
   main.innerHTML = `
     <article class="container fade-in real-project">
-      <a class="back-link" href="#proyectos">Volver a los proyectos</a>
+      <a class="back-link" href="#proyectos">${t('back')}</a>
       <div class="detail-heading">
         <div><h1>${project.title}<span class="blue">.</span></h1>${project.slogan ? `<p>${project.slogan}</p>` : ''}</div>
       </div>
-      <div class="real-cover"><img src="${project.cover}" alt="${project.coverAlt || `Portada de ${project.title}`}" width="${project.coverWidth || 630}" height="${project.coverHeight || 500}" fetchpriority="high"><div class="cover-copy"><dl class="cover-facts"><div><dt>Género</dt><dd>${project.scope}</dd></div><div><dt>Plataforma</dt><dd>${project.platform}</dd></div><div><dt>Motor</dt><dd>${project.engine}</dd></div></dl><div class="project-links">${project.playUrl ? `<a class="button primary" href="${project.playUrl}" target="_blank" rel="noopener noreferrer">Jugar en itch.io</a>` : ''}${project.showcaseUrl ? `<a class="button primary" href="${project.showcaseUrl}" target="_blank" rel="noopener noreferrer">Ver showcase</a>` : ''}${project.trailerUrl ? `<a class="button" href="${project.trailerUrl}" target="_blank" rel="noopener noreferrer">Ver tráiler</a>` : ''}${project.availability ? `<p class="availability-note">${project.availability}</p>` : ''}</div></div></div>
-      <div class="detail-body"><aside aria-label="En esta ficha"><a href="#proyecto/${project.id}/juego">Sobre el juego</a><a href="#proyecto/${project.id}/galeria">Capturas y gameplay</a>${hasTechnicalDetails ? `<a href="#proyecto/${project.id}/aportes">Detalles técnicos</a>` : ''}</aside>
-        <div class="detail-copy"><section id="juego"><h2>Sobre el juego</h2><p>${project.premise}</p><p>${project.experience}</p>${project.participation ? `<p>${project.participation}</p>` : ''}</section>
-          <section class="game-media" id="galeria" aria-labelledby="media-title"><h2 id="media-title">Capturas y gameplay</h2>
-            <figure class="media-figure"><div class="media-stage"><img id="media-preview" src="${project.media[0].src}" alt="${project.media[0].alt}" width="${project.media[0].width || 2215}" height="${project.media[0].height || 1246}" loading="lazy"><button class="media-expand" type="button" aria-label="Ampliar imagen">Ampliar</button></div><figcaption id="media-caption">${project.media[0].caption}</figcaption></figure>
-            <div class="media-thumbnails" style="--media-count:${(project.media.length > 4 ? 3 : project.media.length)}" role="group" aria-label="Seleccionar captura">${project.media.map((item,index)=>`<button class="media-thumb" type="button" data-media="${index}" aria-pressed="${index===0}" aria-label="${item.label}"><span class="thumb-image"><img src="${item.poster || item.src}" alt="" width="240" height="135" loading="lazy">${item.animated ? '<span class="gif-tag">GIF</span>' : ''}</span><span>${item.label}</span></button>`).join('')}</div>
-            <div class="gif-controls" hidden><button type="button" class="button" id="gif-toggle">Reproducir GIF</button><span id="gif-status" role="status">La animación se carga al reproducirla.</span></div>
+      <div class="real-cover"><img src="${project.cover}" alt="${project.coverAlt || t('cover', {title: project.title})}" width="${project.coverWidth || 630}" height="${project.coverHeight || 500}" fetchpriority="high"><div class="cover-copy"><dl class="cover-facts"><div><dt>${t('genre')}</dt><dd>${project.scope}</dd></div><div><dt>${t('platform')}</dt><dd>${project.platform}</dd></div><div><dt>${t('engine')}</dt><dd>${project.engine}</dd></div></dl><div class="project-links">${project.playUrl ? `<a class="button primary" href="${project.playUrl}" target="_blank" rel="noopener noreferrer">${t('play')}</a>` : ''}${project.showcaseUrl ? `<a class="button primary" href="${project.showcaseUrl}" target="_blank" rel="noopener noreferrer">${t('showcase')}</a>` : ''}${project.trailerUrl ? `<a class="button" href="${project.trailerUrl}" target="_blank" rel="noopener noreferrer">${t('trailer')}</a>` : ''}${project.availability ? `<p class="availability-note">${project.availability}</p>` : ''}</div></div></div>
+      <div class="detail-body"><aside aria-label="${t('onPage')}"><a href="#proyecto/${project.id}/juego">${t('aboutGame')}</a><a href="#proyecto/${project.id}/galeria">${t('gallery')}</a>${hasTechnicalDetails ? `<a href="#proyecto/${project.id}/aportes">${t('technical')}</a>` : ''}</aside>
+        <div class="detail-copy"><section id="juego"><h2>${t('aboutGame')}</h2><p>${project.premise}</p><p>${project.experience}</p>${project.participation ? `<p>${project.participation}</p>` : ''}</section>
+          <section class="game-media" id="galeria" aria-labelledby="media-title"><h2 id="media-title">${t('gallery')}</h2>
+            <figure class="media-figure"><div class="media-stage"><img id="media-preview" src="${project.media[0].src}" alt="${project.media[0].alt}" width="${project.media[0].width || 2215}" height="${project.media[0].height || 1246}" loading="lazy"><button class="media-expand" type="button" aria-label="${t('enlargeImage')}">${t('enlarge')}</button></div><figcaption id="media-caption">${project.media[0].caption}</figcaption></figure>
+            <div class="media-thumbnails" style="--media-count:${(project.media.length > 4 ? 3 : project.media.length)}" role="group" aria-label="${t('selectScreenshot')}">${project.media.map((item,index)=>`<button class="media-thumb" type="button" data-media="${index}" aria-pressed="${index===0}" aria-label="${item.label}"><span class="thumb-image"><img src="${item.poster || item.src}" alt="" width="240" height="135" loading="lazy">${item.animated ? '<span class="gif-tag">GIF</span>' : ''}</span><span>${item.label}</span></button>`).join('')}</div>
+            <div class="gif-controls" hidden><button type="button" class="button" id="gif-toggle">${t('playGif')}</button><span id="gif-status" role="status">${t('gifHint')}</span></div>
           </section>
-          ${hasTechnicalDetails ? `<section class="contributions" id="aportes"><h2>Detalles técnicos</h2>${project.technicalDetails.map(detail => `<section class="technical-section"><h3 class="technical-title">${detail.title}</h3>${detail.paragraphs.map(paragraph => `<p>${paragraph}</p>`).join('')}</section>`).join('')}</section>` : ''}
+          ${hasTechnicalDetails ? `<section class="contributions" id="aportes"><h2>${t('technical')}</h2>${project.technicalDetails.map(detail => `<section class="technical-section"><h3 class="technical-title">${detail.title}</h3>${detail.paragraphs.map(paragraph => `<p>${paragraph}</p>`).join('')}</section>`).join('')}</section>` : ''}
         </div>
       </div>
-      <div class="detail-next"><a class="back-link" style="margin:0" href="#proyectos">Todos los proyectos</a><div><span>Siguiente proyecto${next.real ? '' : ' · ejemplo'}</span><br><a href="#proyecto/${next.id}">${next.title}</a></div></div>
-      <dialog class="image-dialog" aria-label="Imagen ampliada de ${project.title}"><button class="dialog-close" type="button" aria-label="Cerrar imagen ampliada">Cerrar ×</button><img alt=""><p></p></dialog>
+      <div class="detail-next"><a class="back-link" style="margin:0" href="#proyectos">${t('allProjects')}</a><div><span>${t('nextProject')}</span><br><a href="#proyecto/${next.id}">${next.title}</a></div></div>
+      <dialog class="image-dialog" aria-label="${t('enlargedImage', {title: project.title})}"><button class="dialog-close" type="button" aria-label="${t('closeImage')}">${t('close')}</button><img alt=""><p></p></dialog>
     </article>`;
 
   const preview = main.querySelector('#media-preview');
@@ -234,7 +239,7 @@ function realDetail(project) {
   const toggle = main.querySelector('#gif-toggle');
   const status = main.querySelector('#gif-status');
   const dialog = main.querySelector('dialog');
-  let selected = 0;
+  let selected = Math.min(selectedMedia, project.media.length - 1);
   let playing = false;
   function refreshMedia() {
     const item = project.media[selected];
@@ -244,53 +249,70 @@ function realDetail(project) {
     preview.height = item.animated && playing ? 405 : item.height || 1246;
     main.querySelector('#media-caption').textContent = item.caption;
     controls.hidden = !item.animated;
-    toggle.textContent = playing ? 'Detener GIF' : 'Reproducir GIF';
-    status.textContent = playing ? 'Cargando animación…' : 'La animación se carga al reproducirla.';
+    toggle.textContent = t(playing ? 'stopGif' : 'playGif');
+    status.textContent = t(playing ? 'gifLoading' : 'gifHint');
     main.querySelectorAll('[data-media]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.media)===selected)));
   }
   main.querySelectorAll('[data-media]').forEach(button => button.addEventListener('click', () => {
-    selected = Number(button.dataset.media); playing = false; refreshMedia();
+    selected = Number(button.dataset.media); selectedMedia = selected; playing = false; refreshMedia();
   }));
   toggle.addEventListener('click', () => { playing = !playing; refreshMedia(); });
-  preview.addEventListener('load', () => { if (playing) status.textContent = 'Animación en reproducción.'; });
-  preview.addEventListener('error', () => { if (playing) { playing = false; refreshMedia(); status.textContent = 'No se pudo cargar la animación. Puedes volver a intentarlo.'; } });
+  preview.addEventListener('load', () => { if (playing) status.textContent = t('gifPlaying'); });
+  preview.addEventListener('error', () => { if (playing) { playing = false; refreshMedia(); status.textContent = t('gifError'); } });
   main.querySelector('.media-expand').addEventListener('click', () => {
     const image = dialog.querySelector('img');
     image.src = preview.src; image.alt = preview.alt;
     dialog.querySelector('p').textContent = project.media[selected].caption;
     dialog.showModal();
   });
+  refreshMedia();
   const closeDialog = () => { dialog.close(); dialog.querySelector('img').removeAttribute('src'); };
   dialog.querySelector('button').addEventListener('click', closeDialog);
   dialog.addEventListener('click', event => { if(event.target === dialog) closeDialog(); });
   dialog.addEventListener('close', () => { dialog.querySelector('img').removeAttribute('src'); });
 }
 
-function detail(project) {
-  if (project.real) { realDetail(project); return; }
-  const next = projects[(projects.indexOf(project) + 1) % projects.length];
-  document.title = `${project.title} — Miguel Rodríguez`;
-  main.innerHTML = `<article class="container fade-in"><a class="back-link" href="#proyectos">Volver a los proyectos</a><div class="detail-heading"><div><h1>${project.title}<span class="blue">.</span></h1><p>${project.subtitle}</p></div><span class="demo-badge">Contenido ficticio para la maqueta</span></div><div class="detail-art">${art(project.id,'detail-'+project.id)}<span class="image-label">ILUSTRACIÓN CONCEPTUAL DE EJEMPLO</span></div><dl class="detail-facts"><div><dt>Tipo de proyecto</dt><dd>${project.scope}</dd></div><div><dt>Motor / herramientas</dt><dd>Por definir</dd></div><div><dt>Estado</dt><dd>Ejemplo de maquetación</dd></div></dl><div class="detail-body"><aside aria-label="En esta ficha"><a href="#proyecto/${project.id}/juego">Sobre el juego</a><a href="#proyecto/${project.id}/aportes">Detalles técnicos</a></aside><div class="detail-copy"><section id="juego"><h2>Sobre el juego</h2><p>${project.premise}</p><p>${project.experience}</p></section><section class="contributions" id="aportes"><h2>Detalles técnicos</h2>${project.contributions.map(([title,copy])=>`<div class="contribution"><h3>${title}</h3><p>${copy}</p></div>`).join('')}<p class="detail-note">Esta ficha es una muestra de estructura. Los nombres, las ilustraciones y los textos se sustituirán por tus proyectos y aportaciones reales.</p></section></div></div><div class="detail-next"><a class="back-link" style="margin:0" href="#proyectos">Todos los proyectos</a><div><span>Siguiente proyecto</span><br><a href="#proyecto/${next.id}">${next.title}</a></div></div></article>`;
-}
-
-function render() {
+function render(preservePosition = false) {
   const hash = location.hash.slice(1) || 'inicio';
   const [,id,section] = hash.startsWith('proyecto/') ? hash.split('/') : [];
   const project = projects.find(item=>item.id === id);
   const route = project ? 'proyecto/'+id : 'home';
   const changed = route !== lastRoute;
   if (changed) {
-    if (project) detail(project); else home();
+    if (!preservePosition) selectedMedia = 0;
+    if (project) realDetail(project); else home();
     lastRoute = route;
-    window.scrollTo({top:0,behavior:'instant'});
+    if (!preservePosition) window.scrollTo({top:0,behavior:'instant'});
   }
   const target = project ? section : hash;
-  if (target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({behavior: changed ? 'instant' : 'smooth'}));
-  if (changed && document.activeElement?.tagName !== 'BODY') main.focus({preventScroll:true});
+  if (target && !preservePosition) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({behavior: changed ? 'instant' : 'smooth'}));
+  if (changed && !preservePosition && document.activeElement?.tagName !== 'BODY') main.focus({preventScroll:true});
   document.querySelectorAll('nav a').forEach(link => {
     if ((!project && link.hash === location.hash) || (project && link.hash === '#proyectos')) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   });
 }
-window.addEventListener('hashchange',render);
+function updateLanguage() {
+  document.documentElement.lang = language;
+  document.querySelector('meta[name="description"]').content = t('metaDescription');
+  document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nLabel)); });
+  document.querySelector('#language-select').value = language;
+}
+
+const languageSelect = document.querySelector('#language-select');
+languageSelect.addEventListener('change', () => {
+  const nextLanguage = languageSelect.value;
+  if (!['en', 'es'].includes(nextLanguage) || nextLanguage === language) return;
+  const position = window.scrollY;
+  language = nextLanguage;
+  try { localStorage.setItem('portfolio-language', language); } catch { /* Language switching remains available without storage. */ }
+  projects = localizeProjects(spanishProjects);
+  updateLanguage();
+  lastRoute = '';
+  render(true);
+  window.scrollTo({top: position, behavior: 'instant'});
+});
+window.addEventListener('hashchange', () => render());
+updateLanguage();
 render();
