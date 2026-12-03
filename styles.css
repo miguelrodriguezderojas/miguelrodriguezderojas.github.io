@@ -73,6 +73,10 @@ body:has(dialog[open]){overflow:hidden}
 .contact-link-label{font-size:14px;color:#95a7c3}
 .contact-link-value{font-size:16px;color:#b5d0ff;overflow-wrap:anywhere}
 @media(max-width:720px){.header{height:auto}.header-inner{flex-wrap:wrap;padding-block:18px;gap:16px}.header nav{flex-basis:100%;justify-content:space-between;font-size:14px}.header .brand>span:last-child{white-space:nowrap}.contact-links{width:100%}}
+.hero-art.hero-gameplay{margin:0;max-height:none;overflow:hidden;border:1px solid #263c5c;border-radius:8px;background:#0e1725}
+.hero-gameplay img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#050910}
+.hero-gameplay figcaption{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;color:#9eb8dc;font-size:12px;line-height:1.5}
+.hero-gameplay figcaption span:first-child{color:#dbe7fa;font-family:var(--heading);font-weight:500}
 .ai-disclosure{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted)}
 .ai-disclosure h2{font:500 1rem/1.4 var(--heading);margin:0 0 12px;color:#b5c7e4}
 .ai-disclosure p{max-width:850px;margin:0;font-size:14px;line-height:1.8}
